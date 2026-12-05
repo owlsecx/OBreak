@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "obreak"
+version = "1.1.0"
+description = "Authorised HTTP login-form credential tester (GET/POST/JSON, CSRF, reports)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+dependencies = ["requests"]
+
+[project.optional-dependencies]
+html = ["beautifulsoup4"]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OBreak = "obreak.entry:main"
+
+[tool.setuptools]
+packages = ["obreak"]

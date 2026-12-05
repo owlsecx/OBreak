@@ -1,57 +1,156 @@
-# 🦉 OBreak
+<h1 align="center">🦉 OBreak</h1>
+
+<p align="center"><b>HTTP Form Credential Tester</b><br/>
+GET/POST/JSON · success &amp; failure detection · response-length deviation · CSRF refresh · reports</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OAttack%20/%20Offensive-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Proprietary-orange?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.1.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OAttack-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-requests-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OBreak** — HTTP Form Credential Tester
+<p align="center">
+  <a href="https://github.com/owlsecx/OBreak/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Test only login forms you own or are authorised to assess. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OBreak is an HTTP login-form credential tester for authorised authentication testing. It supports GET, POST and JSON logins with failure and success detection, response-length deviation analysis, redirect tracking and CSRF token refresh. Robustness features include retry with backoff, user-agent rotation, proxy support and WAF/lockout watching, with reports exported to HTML, JSON or TXT.
+> 🔓 **OBreak is fully open source.** The complete source code is published in this
+> repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OBreak tests HTTP login forms with a supplied credential set. It submits via
+GET / POST / JSON, decides success vs failure using configurable markers plus
+response-length deviation and redirect tracking, refreshes CSRF tokens between
+attempts, rotates user-agents, watches for WAF / lockout responses, retries with
+backoff, and writes HTML / JSON / TXT reports.
+
+---
+
+## 💭 Why I built this
+
+Generic brute-forcers are bad at the one thing that matters on a real login
+form: deciding whether an attempt actually succeeded. "Login failed" text,
+redirects, subtle response-length changes and rotating CSRF tokens all trip them
+up and produce false positives. I wanted a focused form tester that samples a
+baseline, refreshes the CSRF token each attempt, and judges success on several
+signals at once — so a reported hit is a real hit — with profiles I can save and
+a report I can hand over. That is OBreak.
 
 ---
 
 ## ✨ Features
 
-- GET / POST / JSON login testing with success and failure detection
-- Response-length deviation analysis and redirect tracking
-- CSRF token refresh and automatic login-form analysis
-- Retry with backoff, user-agent rotation and WAF/lockout detection
-- Proxy support, cookie injection and profile save/load
-- HTML / JSON / TXT report export with ETA and speed display
+- **GET / POST / JSON** form submission; cookie injection, proxy support
+- **Success/failure detection** — markers + **response-length deviation** +
+  redirect tracking, with a baseline sampler
+- **CSRF token refresh** between attempts; **user-agent rotation**
+- **Retry + backoff**, live stats with **ETA**, WAF / lockout watch
+- **Form auto-analyser** (uses BeautifulSoup when available)
+- Save/load **scan profiles**; HTML / JSON / TXT reports
+- Interactive menu (brute, quick test, page analyser, profile manager)
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **No Python installation needed** — runs as a standalone executable
+- Python 3.8+ — requires `requests`
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OBreak` from the
+[v1.0 release](https://github.com/owlsecx/OBreak/releases/tag/v1.0):
+
+```bash
+chmod +x OBreak
+./OBreak
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OBreak.git
+cd OBreak
+pip install requests
+python3 -m obreak --help
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-./OBreak
-./OBreak --help
+OBreak        # interactive menu: brute force, quick test, page analyser, profiles
 ```
+
+Run `python3 -m obreak` with no arguments for the interactive menu where available. `--help` lists every option.
+
+---
+
+## 🗂️ Project layout
+
+```
+LICENSE
+README.md
+pyproject.toml
+.gitignore
+obreak/
+obreak/__init__.py
+obreak/__main__.py
+obreak/app.py
+obreak/baseline.py
+obreak/csrf.py
+obreak/detection_engine.py
+obreak/disclaimer.py
+obreak/entry.py
+obreak/live_stats.py
+obreak/main_menu.py
+obreak/profiles.py
+obreak/profiles_mgr.py
+obreak/reporting.py
+obreak/result.py
+obreak/session.py
+obreak/wordlist.py
+obreak/worker.py
+```
+
+---
+
+## 🔍 Transparency
+
+OBreak is fully open source: the complete code is in this repository, so you can read
+exactly what it does. **No telemetry, no analytics, no licence check-in.** Verify it
+yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OBreak/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OBreak is part of the **OwlSec Toolkit**: 275+ original security and privacy tools,
+shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -59,31 +158,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-Proprietary — © 2026 Owlsec LLC. All rights reserved.
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-*Tools are distributed as pre-built executables. Source code is proprietary.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is closed-source. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OBreak --help   # watch every network call
-firejail --net=none ./OBreak --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+Released under the [GNU General Public License v3.0](LICENSE).
