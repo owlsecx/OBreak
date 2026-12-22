@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
-dependencies = ["requests"]
+dependencies = ["cryptography", "requests"]
 
 [project.optional-dependencies]
 html = ["beautifulsoup4"]

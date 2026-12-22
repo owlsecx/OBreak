@@ -8,7 +8,7 @@ GET/POST/JSON · success &amp; failure detection · response-length deviation ·
   <img src="https://img.shields.io/badge/Category-OAttack-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OAttack"/>
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
   <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3"/>
-  <img src="https://img.shields.io/badge/Deps-requests-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps requests"/>
+  <img src="https://img.shields.io/badge/Deps-requests%20%2B%20cryptography-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps requests + cryptography"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
   <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
 </p>
@@ -65,7 +65,7 @@ a report I can hand over. That is OBreak.
 ## ⚙️ Requirements
 
 - **Linux**
-- Python 3.8+ — requires `requests`
+- Python 3.8+ — requires `requests` and `cryptography`
 
 ---
 
@@ -84,7 +84,7 @@ chmod +x OBreak
 ```bash
 git clone https://github.com/owlsecx/OBreak.git
 cd OBreak
-pip install requests
+pip install requests cryptography
 python3 -m obreak --help
 ```
 
@@ -161,3 +161,14 @@ This tool is part of the [OwlSec collection](https://github.com/owlsecx/owl-os#t
 © 2026 Khaled.s.Haddad / Owlsec LLC
 
 Released under the [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).
+
+## Local storage privacy
+
+Newly saved profiles use an authenticated encrypted JSON envelope (Fernet).
+Install `cryptography` when running directly from source. Existing plaintext
+files remain readable and convert on their next save. Older releases cannot
+read the encrypted files. Keep a separate secure backup of
+`~/.local/share/owlsec-private/obreak.key` before moving data or reinstalling.
+Losing this key prevents recovery. The key is local to your Linux account.
+Anyone with access to both the key and the file can read the contents.
+Filenames, older copies and separate exports are outside this protection.

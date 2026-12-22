@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from .app import DEFAULT_UA
 
-import json
+from .protected_json import read_private, write_private
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List
@@ -44,13 +44,11 @@ class ScanProfile:
 
     def save(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(asdict(self), f, indent=2)
+        write_private(path, asdict(self))
 
     @classmethod
     def load(cls, path: Path) -> "ScanProfile":
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
+        data = read_private(path)
         p = cls()
         for k, v in data.items():
             if hasattr(p, k):
