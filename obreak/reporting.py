@@ -34,17 +34,45 @@ def _esc(s: str) -> str:
     return html_mod.escape(str(s), quote=True)
 
 
+_REDACTED = "[REDACTED]"
+
+
+def _report_origin(url: str) -> str:
+    """Drop user info, paths, queries and fragments from persisted URLs."""
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        if parsed.scheme not in ("https", "http") or not host:
+            return _REDACTED
+        if ":" in host:
+            host = f"[{host}]"
+        port = f":{parsed.port}" if parsed.port is not None else ""
+        return f"{parsed.scheme}://{host}{port}"
+    except (TypeError, ValueError):
+        return _REDACTED
+
+
+def _report_user(result: AttemptResult) -> str:
+    # Avoid exposing a password reused as a username.
+    if result.password and result.password == result.username:
+        return _REDACTED
+    return result.username
+
+
 def _save_report(profile: ScanProfile,
                  found: List[AttemptResult],
                  stats: Stats, elapsed: float,
                  ts_start: str):
     # Ask user where to save
-    _info("Choose a directory to save the reports (TXT + JSON + HTML)…")
+    _info("Reports contain usernames. Passwords are redacted and URLs are limited to origins.")
     chosen_dir = _ask_directory("Select Report Output Directory")
     out_dir    = Path(chosen_dir) if chosen_dir else REPORT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
 
     stamp = _ts_now()
+    target_origin = _report_origin(profile.url)
 
     # ── TXT ─────────────────────────────────────────────────
     txt_path = out_dir / f"obreak_{stamp}.txt"
@@ -52,7 +80,7 @@ def _save_report(profile: ScanProfile,
     lines    = [
         f"{TOOL} v{__version__}  ·  {DEV}  ·  {SITE}",
         "=" * 64,
-        f"URL        : {profile.url}",
+        f"URL        : {target_origin}",
         f"Method     : {profile.method}  ({profile.body_type})",
         f"User field : {profile.user_field}",
         f"Pass field : {profile.pass_field}",
@@ -64,13 +92,13 @@ def _save_report(profile: ScanProfile,
         f"Errors     : {snap['errors']}",
         f"WAF/429    : {snap.get('lockouts', 0)}",
         "=" * 64, "",
-        "── VALID CREDENTIALS ──", "",
+        "── ACCOUNTS (PASSWORDS REDACTED) ──", "",
     ]
     for r in found:
         lines += [
-            f"  [{r.ts}]  {r.username}:{r.password}",
+            f"  [{r.ts}]  {_report_user(r)}:{_REDACTED}",
             f"  HTTP {r.status_code}  {r.elapsed_ms:.0f}ms  "
-            f"body={r.body_len}B  url={r.final_url}",
+            f"body={r.body_len}B  url={_report_origin(r.final_url)}",
             "",
         ]
     lines += ["─" * 64, f"{TOOL}  ·  {DEV}  ·  {SITE}"]
@@ -82,7 +110,7 @@ def _save_report(profile: ScanProfile,
         "tool":    TOOL, "version": __version__,
         "dev":     DEV,  "site":    SITE,
         "scan": {
-            "url":       profile.url,
+            "url":       target_origin,
             "method":    profile.method,
             "body_type": profile.body_type,
             "detect_mode": getattr(profile, "detect_mode", "or"),
@@ -92,12 +120,12 @@ def _save_report(profile: ScanProfile,
         "stats":    snap,
         "credentials": [
             {
-                "username":    r.username,
-                "password":    r.password,
+                "username":    _report_user(r),
+                "password":    _REDACTED,
                 "status_code": r.status_code,
                 "elapsed_ms":  round(r.elapsed_ms, 1),
                 "body_len":    r.body_len,
-                "final_url":   r.final_url,
+                "final_url":   _report_origin(r.final_url),
                 "ts":          r.ts,
             }
             for r in found
@@ -111,11 +139,11 @@ def _save_report(profile: ScanProfile,
     rows = "".join(
         f"<tr>"
         f"<td>{_esc(r.ts)}</td>"
-        f"<td style='color:#f1c40f'>{_esc(r.username)}</td>"
-        f"<td style='color:#2ecc71;font-weight:bold'>{_esc(r.password)}</td>"
+        f"<td style='color:#f1c40f'>{_esc(_report_user(r))}</td>"
+        f"<td style='color:#2ecc71;font-weight:bold'>{_esc(_REDACTED)}</td>"
         f"<td>{r.status_code}</td>"
         f"<td>{r.elapsed_ms:.0f} ms</td>"
-        f"<td style='font-size:.85em;color:#7f8c8d'>{_esc(r.final_url[:60])}</td>"
+        f"<td style='font-size:.85em;color:#7f8c8d'>{_esc(_report_origin(r.final_url)[:60])}</td>"
         f"</tr>"
         for r in found
     )
@@ -135,7 +163,7 @@ def _save_report(profile: ScanProfile,
 <body>
   <h1>OBreak Credential Report</h1>
   <div class="meta">
-    <b>Target :</b> {_esc(profile.url)}<br>
+    <b>Target :</b> {_esc(target_origin)}<br>
     <b>Method :</b> {_esc(profile.method)} ({_esc(profile.body_type)})<br>
     <b>Started:</b> {_esc(ts_start)}&nbsp;&nbsp;
     <b>Elapsed:</b> {elapsed:.1f}s&nbsp;&nbsp;
@@ -156,13 +184,13 @@ def _save_report(profile: ScanProfile,
 
     pairs_path = out_dir / f"obreak_{stamp}_pairs.txt"
     pairs_path.write_text(
-        "\n".join(f"{r.username}:{r.password}" for r in found) + "\n",
+        "\n".join(f"{_report_user(r)}:{_REDACTED}" for r in found) + "\n",
         encoding="utf-8")
 
     _ok(f"TXT   → {txt_path}")
     _ok(f"JSON  → {json_path}")
     _ok(f"HTML  → {html_path}")
-    _ok(f"Pairs → {pairs_path}")
+    _ok(f"Redacted pairs → {pairs_path}")
 
 
 def action_brute(profile: Optional[ScanProfile] = None):
@@ -487,7 +515,7 @@ def action_brute(profile: Optional[ScanProfile] = None):
                   f"  {color(f'HTTP {r.status_code}', C.DIM)}"
                   f"  {color(f'{r.elapsed_ms:.0f}ms', C.DIM)}")
         print()
-        if _ask_bool("Save report (TXT + JSON + HTML + pairs)?", True):
+        if _ask_bool("Save password-redacted reports (TXT + JSON + HTML + pairs)?", True):
             _save_report(p, found, stats, elapsed, ts_start)
     else:
         print()
