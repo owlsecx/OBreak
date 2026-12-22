@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 from typing import Dict, Optional
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from .profiles import ScanProfile
+
+if _TYPE_CHECKING:
+    import requests
 
 def _sample_baseline(session: requests.Session,
                      profile: ScanProfile) -> Optional[int]:

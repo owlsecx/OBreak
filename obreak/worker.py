@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import time
 from typing import Dict, Optional
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from .result import AttemptResult
 from .detection_engine import _detect_success
 from .profiles import ScanProfile
 from .session import _thread_session
+
+if _TYPE_CHECKING:
+    from .csrf import CsrfCache
 
 def _attempt(profile: ScanProfile,
              username: str, password: str,
